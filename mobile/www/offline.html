@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Academl</title>
+<style>
+  :root { --bg: #F6F5FB; --card: #FFFFFF; --ink: #17142B; --ink2: #5A5670; --primary: #4F2FC4; --on: #FFFFFF; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); overscroll-behavior: none; }
+  body { font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; display: flex; align-items: center; justify-content: center; padding: 24px; -webkit-user-select: none; user-select: none; }
+  .card { width: 100%; max-width: 360px; background: var(--card); border-radius: 20px; padding: 32px 24px; text-align: center; box-shadow: 0 1px 2px rgba(23,20,43,.06), 0 12px 32px rgba(23,20,43,.08); }
+  .mark { width: 64px; height: 64px; border-radius: 16px; margin: 0 auto 20px; background: var(--primary); display: grid; place-items: center; }
+  .mark svg { width: 34px; height: 34px; }
+  h1 { font-size: 22px; line-height: 1.25; margin: 0 0 8px; font-weight: 650; }
+  p { margin: 0 0 24px; color: var(--ink2); }
+  button { appearance: none; border: 0; width: 100%; min-height: 52px; border-radius: 12px; background: var(--primary); color: var(--on); font: 600 17px/1 inherit; font-family: inherit; cursor: pointer; }
+  button:active { transform: scale(.98); }
+  .hint { margin-top: 16px; font-size: 13px; color: var(--ink2); min-height: 1.5em; }
+</style>
+</head>
+<body>
+  <main class="card" role="main">
+    <div class="mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.8a15 15 0 0 1 20 0"/><path d="M5 12.86a10 10 0 0 1 14 0"/><path d="M8.5 16.43a5 5 0 0 1 7 0"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+    </div>
+    <h1 id="t">You're offline</h1>
+    <p id="d">Academl needs an internet connection to load your lessons. Check Wi‑Fi or mobile data, then try again.</p>
+    <button id="retry" type="button">Try again</button>
+    <div class="hint" id="hint" aria-live="polite"></div>
+  </main>
+<script>
+  (function () {
+    var APP = 'https://academl.com/';
+    var L = {
+      ru: ['Нет подключения', 'Чтобы открыть уроки, Academl нужен интернет. Проверьте Wi‑Fi или мобильные данные и попробуйте ещё раз.', 'Попробовать снова', 'Подключаемся…', 'Связи пока нет. Попробуем снова сами.'],
+      uk: ['Немає підключення', 'Щоб відкрити уроки, Academl потрібен інтернет. Перевірте Wi‑Fi або мобільні дані й спробуйте ще раз.', 'Спробувати знову', 'Підключаємося…', 'Звʼязку поки немає. Спробуємо знову самі.'],
+      en: ["You're offline", 'Academl needs an internet connection to load your lessons. Check Wi‑Fi or mobile data, then try again.', 'Try again', 'Connecting…', 'Still no connection. We will retry automatically.']
+    };
+    var lang = (navigator.language || 'en').slice(0, 2).toLowerCase();
+    var s = L[lang] || L.en;
+    document.documentElement.lang = L[lang] ? lang : 'en';
+    document.getElementById('t').textContent = s[0];
+    document.getElementById('d').textContent = s[1];
+    document.getElementById('retry').textContent = s[2];
+    var hint = document.getElementById('hint');
+    var busy = false;
+    function go() {
+      if (busy) return;
+      busy = true;
+      hint.textContent = s[3];
+      fetch(APP + 'robots.txt', { cache: 'no-store', mode: 'no-cors' })
+        .then(function () { window.location.replace(APP); })
+        .catch(function () { busy = false; hint.textContent = s[4]; });
+    }
+    document.getElementById('retry').addEventListener('click', go);
+    window.addEventListener('online', go);
+    setInterval(function () { if (navigator.onLine) go(); }, 15000);
+  })();
+</script>
+</body>
+</html>
