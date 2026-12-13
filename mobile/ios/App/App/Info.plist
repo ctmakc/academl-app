@@ -41,6 +41,10 @@
 	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Academl uses the microphone only when you tap the mic to answer by voice in the level check or to the AI tutor.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Academl turns your voice answer into text when you tap the mic in the level check or the AI tutor.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
